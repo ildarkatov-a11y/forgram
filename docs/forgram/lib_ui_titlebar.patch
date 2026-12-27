@@ -1,0 +1,54 @@
+﻿diff --git a/ui/platform/win/ui_window_title_win.cpp b/ui/platform/win/ui_window_title_win.cpp
+index 0311cc3..3031934 100644
+--- a/ui/platform/win/ui_window_title_win.cpp
++++ b/ui/platform/win/ui_window_title_win.cpp
+@@ -17,7 +17,11 @@
+ #include "styles/style_widgets.h"
+ #include "styles/palette.h"
+ 
++#include <QtCore/QCoreApplication>
++#include <QtCore/QFile>
++#include <QtGui/QFont>
+ #include <QtGui/QPainter>
++#include <QtGui/QPixmap>
+ #include <QtGui/QtEvents>
+ #include <QtGui/QWindow>
+ 
+@@ -137,9 +141,36 @@ void TitleWidget::setResizeEnabled(bool enabled) {
+ 
+ void TitleWidget::paintEvent(QPaintEvent *e) {
+ 	const auto active = window()->isActiveWindow();
+-	QPainter(this).fillRect(
++	QPainter p(this);
++	p.fillRect(
+ 		e->rect(),
+ 		active ? _controls.st()->bgActive : _controls.st()->bg);
++
++	// Forgram custom titlebar branding (icon + name + subtle emerald accent)
++	p.setRenderHint(QPainter::Antialiasing, true);
++	p.setRenderHint(QPainter::SmoothPixmapTransform, true);
++	static const auto kTitleIcon = [] {
++		const auto path = QCoreApplication::applicationDirPath()
++			+ u"/forgram_icons/forest_256.png"_q;
++		return QFile::exists(path) ? QPixmap(path) : QPixmap();
++	}();
++	auto textLeft = 12;
++	if (!kTitleIcon.isNull()) {
++		const auto sz = 16;
++		const auto y = (height() - sz) / 2;
++		p.drawPixmap(QRect(10, y, sz, sz), kTitleIcon);
++		textLeft = 32;
++	}
++	QFont font = p.font();
++	font.setPixelSize(12);
++	font.setWeight(QFont::DemiBold);
++	p.setFont(font);
++	p.setPen(active ? QColor(232, 245, 240) : QColor(150, 172, 166));
++	p.drawText(
++		QRect(textLeft, 0, 180, height()),
++		Qt::AlignVCenter | Qt::AlignLeft,
++		u"Forgram"_q);
++	p.fillRect(0, height() - 1, width(), 1, QColor(110, 231, 183, active ? 48 : 20));
+ }
+ 
+ void TitleWidget::resizeEvent(QResizeEvent *e) {

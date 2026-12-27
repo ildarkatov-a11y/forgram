@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#161006"/>
+      <stop offset="48%" stop-color="#352208"/>
+      <stop offset="100%" stop-color="#0e0903"/>
+    </linearGradient>
+    <radialGradient id="auraCenter" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#d97706" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0e0903" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="topHighlight" cx="24%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="botGlow" cx="80%" cy="84%" r="42%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rimStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.50"/>
+      <stop offset="45%" stop-color="#d97706" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#b45309" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="planeMain" x1="20%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="58%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="planeFold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="planeDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+    <filter id="planeGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity="0.38"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="26" flood-color="#f59e0b" flood-opacity="0.32"/>
+    </filter>
+    <filter id="softDot" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="squircle">
+      <rect x="0" y="0" width="1024" height="1024" rx="236" ry="236"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#squircle)">
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#bgGrad)"/>
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#auraCenter)"/>
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#topHighlight)"/>
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#botGlow)"/>
+    <circle cx="512" cy="512" r="356" fill="none" stroke="url(#ringGrad)" stroke-width="5"/>
+    <circle cx="512" cy="512" r="292" fill="none" stroke="#fde68a" stroke-opacity="0.09" stroke-width="2.5" stroke-dasharray="14 14"/>
+    <circle cx="260" cy="260" r="13" fill="#fcd34d" filter="url(#softDot)"/>
+    <g filter="url(#planeGlow)" transform="translate(512, 512) scale(0.84) translate(-512, -512) translate(-10, 12)">
+      <path d="M 792 248 C 812 240, 828 258, 821 280 L 696 760 C 689 786, 660 797, 639 781 L 480 658 L 412 726 C 399 739, 378 730, 378 712 L 378 584 L 196 518 C 172 509, 173 475, 198 465 Z" fill="url(#planeMain)"/>
+      <path d="M 378 584 L 704 338 C 713 331, 720 342, 712 350 L 480 658 L 412 726 C 399 739, 378 730, 378 712 Z" fill="url(#planeDark)"/>
+      <path d="M 378 584 L 454 612 L 412 726 C 399 739, 378 730, 378 712 Z" fill="url(#planeFold)"/>
+      <path d="M 480 658 L 708 352 C 714 344, 706 334, 697 341 L 454 612 Z" fill="#fef3c7" fill-opacity="0.38"/>
+    </g>
+    <rect x="6" y="6" width="1012" height="1012" rx="230" ry="230" fill="none" stroke="url(#rimStroke)" stroke-width="10"/>
+  </g>
+</svg>
