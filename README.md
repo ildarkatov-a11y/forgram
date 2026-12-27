@@ -13,6 +13,7 @@
   <p>
     <a href="#возможности">Возможности</a> •
     <a href="#галерея">Галерея</a> •
+    <a href="https://github.com/ildarkatov-a11y/forgram-android">Android исходники (GPLv2+)</a> •
     <a href="SECURITY_FORGRAM.md">Безопасность и аудит</a> •
     <a href="#сборка-из-исходников">Сборка из исходников</a>
   </p>
