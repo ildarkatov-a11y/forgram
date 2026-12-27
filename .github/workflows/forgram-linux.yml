@@ -15,10 +15,10 @@ jobs:
   build-linux:
     name: Build Forgram Linux x86_64
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
 
     env:
-      IMAGE_TAG: forgram:centos_env
+      IMAGE_TAG: ghcr.io/telegramdesktop/tdesktop/centos_env:latest
 
     steps:
       - name: Checkout Forgram
@@ -26,59 +26,18 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install build tools & generate Dockerfile
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-jinja2
-          curl -sSL https://github.com/ccache/ccache/releases/download/v4.13.6/ccache-4.13.6-linux-x86_64-glibc.tar.xz \
-            | sudo tar xJ -C /usr/local/bin --strip-components=1 ccache-4.13.6-linux-x86_64-glibc/ccache
-          echo "CCACHE_DIR=$RUNNER_TEMP/.forgram-ccache" >> "$GITHUB_ENV"
-          mkdir -p "$RUNNER_TEMP/.forgram-ccache"
-          cd Telegram/build/docker/centos_env
-          DOCKERFILE=$(DEBUG= LTO= /usr/bin/python3 gen_dockerfile.py)
-          echo "$DOCKERFILE" > Dockerfile
-          rm -rf __pycache__
-
       - name: Free disk space
         uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
         with:
           tool-cache: true
 
-      - name: Set up Docker Buildx
-        id: setup-buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Restore Docker libraries cache
-        id: cache-libs
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ runner.temp }}/.buildx-cache
-            ${{ runner.temp }}/.mount-cache
-          key: forgram-linux-libs-${{ hashFiles('Telegram/build/docker/centos_env/**') }}
-          restore-keys: forgram-linux-libs-
-
-      - name: Restore Docker cache mounts
-        uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723
-        with:
-          builder: ${{ steps.setup-buildx.outputs.name }}
-          cache-dir: ${{ runner.temp }}/.mount-cache
-          dockerfile: Telegram/build/docker/centos_env/Dockerfile
-          skip-extraction: ${{ steps.cache-libs.outputs.cache-hit }}
-
-      - name: Build Docker environment image
-        uses: docker/build-push-action@v6
-        with:
-          context: Telegram/build/docker/centos_env
-          load: true
-          tags: ${{ env.IMAGE_TAG }}
-          cache-from: type=local,src=${{ runner.temp }}/.buildx-cache
-          cache-to: type=local,dest=${{ runner.temp }}/.buildx-cache-new,mode=max
-
-      - name: Rotate buildx cache
+      - name: Install ccache & pull official tdesktop Linux build image
         run: |
-          rm -rf "${{ runner.temp }}/.buildx-cache"
-          mv "${{ runner.temp }}/.buildx-cache-new" "${{ runner.temp }}/.buildx-cache"
+          curl -sSL https://github.com/ccache/ccache/releases/download/v4.13.6/ccache-4.13.6-linux-x86_64-glibc.tar.xz \
+            | sudo tar xJ -C /usr/local/bin --strip-components=1 ccache-4.13.6-linux-x86_64-glibc/ccache
+          echo "CCACHE_DIR=$RUNNER_TEMP/.forgram-ccache" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/.forgram-ccache"
+          docker pull "$IMAGE_TAG"
 
       - name: Restore ccache
         uses: actions/cache/restore@v4
