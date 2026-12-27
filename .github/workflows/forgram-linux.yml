@@ -15,7 +15,7 @@ jobs:
   build-linux:
     name: Build Forgram Linux x86_64
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
 
     env:
       IMAGE_TAG: ghcr.io/telegramdesktop/tdesktop/centos_env:latest
