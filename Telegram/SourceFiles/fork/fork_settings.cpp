@@ -116,6 +116,11 @@ bool IsCustomVerified(uint64_t peerId) {
 	return Settings::IsCustomVerified(peerId);
 }
 
+bool IsOfficialVerifiedUsername(const QString &username) {
+	return !username.isEmpty()
+		&& (username.compare(u"forgramofficial"_q, Qt::CaseInsensitive) == 0);
+}
+
 namespace Settings {
 
 QString SettingsFilePath() {
@@ -226,7 +231,11 @@ bool IsCustomVerified(uint64_t peerId) {
 	return GetState().customVerifiedIds.contains(peerId);
 }
 
-QString OfficialVerifiedReason(uint64_t rawPeerId) {
+QString OfficialVerifiedReason(uint64_t rawPeerId, const QString &username) {
+	if (!username.isEmpty()
+		&& username.compare(u"forgramofficial"_q, Qt::CaseInsensitive) == 0) {
+		return u"Официальный канал Forgram — новости, релизы и обновления клиента."_q;
+	}
 	if (!rawPeerId) {
 		return QString();
 	}

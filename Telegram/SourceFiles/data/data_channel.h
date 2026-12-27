@@ -19,6 +19,7 @@ class ChannelData;
 
 namespace Fork {
 [[nodiscard]] bool IsCustomVerified(uint64_t peerId);
+[[nodiscard]] bool IsOfficialVerifiedUsername(const QString &username);
 } // namespace Fork
 
 namespace Data {
@@ -285,7 +286,9 @@ public:
 		return flags() & Flag::Forbidden;
 	}
 	[[nodiscard]] bool isVerified() const {
-		return (flags() & Flag::Verified) || Fork::IsCustomVerified(id.value);
+		return (flags() & Flag::Verified)
+			|| Fork::IsCustomVerified(id.value)
+			|| Fork::IsOfficialVerifiedUsername(username());
 	}
 	[[nodiscard]] bool isScam() const {
 		return flags() & Flag::Scam;

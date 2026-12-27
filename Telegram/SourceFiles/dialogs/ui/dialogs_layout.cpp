@@ -946,6 +946,7 @@ void PaintRow(
 				: &st::dialogsVerifiedIconBg),
 			.customEmojiRepaint = customEmojiRepaint,
 			.now = context.now,
+			.bothVerifyAndStatus = true,
 			.paused = context.paused,
 			.spam = (history && history->peer->isSpamMarked()),
 		});

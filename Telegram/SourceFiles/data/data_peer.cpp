@@ -1624,7 +1624,7 @@ bool PeerData::isSelf() const {
 }
 
 bool PeerData::isVerified() const {
-	if (Fork::IsCustomVerified(id.value)) {
+	if (Fork::IsCustomVerified(id.value) || Fork::IsOfficialVerifiedUsername(username())) {
 		return true;
 	}
 	if (const auto user = asUser()) {

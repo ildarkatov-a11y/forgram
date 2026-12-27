@@ -14,6 +14,7 @@ namespace Fork {
 // Lightweight declaration used in hot headers (e.g. data_channel.h)
 // without pulling in Qt JSON or RPL headers.
 [[nodiscard]] bool IsCustomVerified(uint64_t peerId);
+[[nodiscard]] bool IsOfficialVerifiedUsername(const QString &username);
 
 namespace Settings {
 
@@ -30,7 +31,8 @@ void SetGhostHideOnline(bool enabled);
 void SetSetupCompleted(bool completed);
 
 [[nodiscard]] bool IsCustomVerified(uint64_t peerId);
-[[nodiscard]] QString OfficialVerifiedReason(uint64_t peerId);
+[[nodiscard]] bool IsOfficialVerifiedUsername(const QString &username);
+[[nodiscard]] QString OfficialVerifiedReason(uint64_t peerId, const QString &username = QString());
 void SetCustomVerified(uint64_t peerId, bool verified);
 void ToggleCustomVerified(uint64_t peerId);
 

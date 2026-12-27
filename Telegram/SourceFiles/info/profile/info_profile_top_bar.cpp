@@ -548,7 +548,7 @@ TopBar::TopBar(
 			std::move(badgeUpdates),
 			_verified->updated());
 		_verified->setPremiumClickCallback([controller, peer = _peer] {
-			const auto reason = Fork::Settings::OfficialVerifiedReason(peer->id.value);
+			const auto reason = Fork::Settings::OfficialVerifiedReason(peer->id.value, peer->username());
 			if (!reason.isEmpty()) {
 				controller->uiShow()->showBox(Ui::MakeInformBox(
 					u"Forgram Верификация\n\n"_q + reason));
