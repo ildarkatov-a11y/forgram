@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=Forgram
+Comment=Forest-themed privacy-first Telegram Desktop client
+Exec=Forgram -- %u
+Icon=forgram
+Terminal=false
+StartupWMClass=Forgram
+Type=Application
+Categories=Chat;Network;InstantMessaging;Qt;
+MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;
+Keywords=tg;chat;im;messaging;messenger;telegram;forgram;
+SingleMainWindow=true
+X-GNOME-UsesNotifications=true
+X-GNOME-SingleWindow=true

@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "api/api_ringtones.h"
 #include "api/api_self_destruct.h"
 #include "api/api_sending.h"
+#include "fork/fork_plugins.h"
 #include "api/api_sensitive_content.h"
 #include "api/api_share_themes.h"
 #include "api/api_stories.h"
@@ -5107,6 +5108,10 @@ void ApiWrap::sendMessage(
 		bool commandOnly) {
 	const auto history = message.action.history;
 	const auto peer = history->peer;
+	if (message.textWithTags.tags.isEmpty() && !message.textWithTags.text.isEmpty()) {
+		message.textWithTags.text = Fork::Plugins::TransformOutgoingText(
+			message.textWithTags.text);
+	}
 	const auto &textWithTags = message.textWithTags;
 	const auto finish = std::make_shared<Fn<void(bool)>>(std::move(finished));
 	const auto report = [=](bool sent) {

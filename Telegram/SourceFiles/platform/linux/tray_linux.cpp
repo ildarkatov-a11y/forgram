@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/application.h"
 #include "core/sandbox.h"
 #include "core/version.h"
+#include "fork/fork_settings.h"
 #include "platform/platform_specific.h"
 #include "tray.h"
 #include "ui/ui_utility.h"
@@ -192,6 +193,13 @@ QIcon IconGraphic::trayIcon() {
 				}
 			}
 
+			if (currentImageBack.isNull()) {
+				const auto forgramPath = Fork::Settings::IconFilePath(
+					Fork::Settings::IconStyle());
+				if (!forgramPath.isEmpty()) {
+					currentImageBack = QImage(forgramPath);
+				}
+			}
 			if (currentImageBack.isNull()) {
 				currentImageBack = Window::Logo();
 			}

@@ -17,6 +17,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "api/api_suggest_post.h"
 #include "api/api_toggling_media.h" // Api::ToggleFavedSticker
 #include "api/api_transcribes.h"
+#include "fork/fork_plugins.h"
+#include "fork/fork_whisper.h"
+#include <QtGui/QClipboard>
+#include <QtGui/QGuiApplication>
 #include "api/api_who_reacted.h"
 #include "apiwrap.h"
 #include "base/platform/base_platform_info.h"
@@ -502,6 +506,54 @@ void AddDocumentActions(
 	if (item && !list->hasCopyMediaRestriction(item)) {
 		const auto controller = list->controller();
 		AddSaveSoundForNotifications(menu, item, document, controller);
+	}
+	if ((document->isVoiceMessage()
+			|| document->isVideoMessage())
+		&& Fork::Plugins::IsPluginEnabled(u"whisper_stt"_q)) {
+		const auto controller = list->controller();
+		const auto weakController = base::make_weak(controller);
+		menu->addAction(
+			u"Расшифровать (Forgram Whisper)"_q,
+			[=] {
+				const auto path = document->filepath(true);
+				if (path.isEmpty() || !QFile::exists(path)) {
+					if (const auto strong = weakController.get()) {
+						strong->showToast(u"Сначала воспроизведите или загрузите голосовое, затем нажмите «Расшифровать»."_q);
+					}
+					return;
+				}
+				if (const auto strong = weakController.get()) {
+					strong->showToast(u"Forgram Whisper: расшифровываем локально..."_q);
+				}
+				Fork::Whisper::TranscribeMediaAsync(path, [=](bool ok, QString text) {
+					const auto strong = weakController.get();
+					if (!strong) {
+						return;
+					}
+					if (!ok) {
+						strong->showToast(text);
+						return;
+					}
+					strong->show(Box([=](not_null<Ui::GenericBox*> box) {
+						box->setTitle(rpl::single(u"Расшифровка Forgram Whisper"_q));
+						const auto label = box->addRow(
+							object_ptr<Ui::FlatLabel>(
+								box,
+								rpl::single(text),
+								st::boxLabel));
+						label->setSelectable(true);
+						box->addButton(rpl::single(u"Скопировать"_q), [=] {
+							QGuiApplication::clipboard()->setText(text);
+							strong->showToast(u"Текст расшифровки скопирован"_q);
+							box->closeBox();
+						});
+						box->addButton(rpl::single(u"Закрыть"_q), [=] {
+							box->closeBox();
+						});
+					}));
+				});
+			},
+			&st::menuIconChatBubble);
 	}
 	if ((document->isVoiceMessage()
 			|| document->isVideoMessage())

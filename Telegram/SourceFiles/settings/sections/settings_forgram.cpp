@@ -17,6 +17,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QLinearGradient>
 #include "data/data_wall_paper.h"
 #include "fork/fork_settings.h"
+#include "fork/fork_plugins.h"
+#include "fork/fork_whisper.h"
+#include <QtCore/QUrl>
+#include <QtGui/QDesktopServices>
 #include "settings/settings_common.h"
 #include "settings/settings_common_session.h"
 #include "ui/boxes/confirm_box.h"
@@ -279,7 +283,7 @@ void BuildForgramControls(
 	const auto tabs = content->add(object_ptr<Ui::SettingsSlider>(
 		content, st::settingsSlider), st::forgramStudioPadding);
 	tabs->setSections(std::vector<QString>{
-		u"Оформление"_q, u"Удобство"_q, u"Приватность"_q });
+		u"Оформление"_q, u"Удобство"_q, u"Приватность"_q, u"Плагины"_q });
 	struct Group {
 		Ui::SlideWrap<Ui::VerticalLayout> *wrap = nullptr;
 		int category = 0;
@@ -407,6 +411,101 @@ void BuildForgramControls(
 	Ui::AddSubsectionTitle(privacy, rpl::single(u"Локальные инструменты"_q));
 	Ui::AddDividerText(privacy, rpl::single(
 		u"Галочки и копирование ID доступны по правому клику на чате. Локальная галочка видна только вам и не означает проверку Telegram."_q));
+
+	const auto pluginsGroup = addGroup(3, u"плагины whisper расшифровка голос stt макросы расширения extera"_q);
+	Ui::AddSubsectionTitle(pluginsGroup, rpl::single(u"Forgram Whisper — расшифровка голосовых"_q));
+	const auto whisperStatusLabel = [] {
+		return Fork::Whisper::StatusText();
+	};
+	auto whisperStatusText = rpl::single(whisperStatusLabel()) | rpl::then(
+		refresh->events() | rpl::map(whisperStatusLabel));
+	const auto installWhisper = AddButtonWithLabel(
+		pluginsGroup,
+		rpl::single(u"Установить Whisper + модель Base (~145 МБ)"_q),
+		std::move(whisperStatusText),
+		st::settingsButton,
+		{ &st::menuIconChatBubble });
+	installWhisper->setClickedCallback([=] {
+		if (const auto strong = weakController.get()) {
+			strong->showToast(u"Начинаем скачивание Whisper + модели Base..."_q);
+		}
+		Fork::Whisper::InstallAsync(
+			[=](QString progress) {
+				if (const auto strong = weakController.get()) {
+					strong->showToast(progress);
+				}
+			},
+			[=](bool ok, QString message) {
+				if (const auto strong = weakController.get()) {
+					strong->showToast(message);
+				}
+				refresh->fire({});
+			});
+	});
+	const auto openWhisperDir = AddButtonWithIcon(
+		pluginsGroup,
+		rpl::single(u"Открыть папку Whisper"_q),
+		st::settingsButton,
+		{ &st::menuIconManage });
+	openWhisperDir->setClickedCallback([=] {
+		const auto dir = Fork::Whisper::WhisperDirPath();
+		QDir().mkpath(dir);
+		QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+	});
+	Ui::AddDividerText(pluginsGroup, rpl::single(
+		u"Локальная расшифровка голосовых и кружочков без Telegram Premium. Работает на вашем ПК без отправки аудио на сторонние серверы."_q));
+
+	Ui::AddSkip(pluginsGroup);
+	Ui::AddSubsectionTitle(pluginsGroup, rpl::single(u"Плагины Forgram (.fgplugin.json / .plugin)"_q));
+	for (const auto &plugin : Fork::Plugins::ListPlugins()) {
+		const auto pluginId = plugin.id;
+		const auto label = plugin.name + u" v"_q + plugin.version;
+		const auto btn = AddButtonWithIcon(
+			pluginsGroup,
+			rpl::single(label),
+			st::settingsButton,
+			{ &st::menuIconManage });
+		btn->toggleOn(rpl::single(plugin.enabled));
+		btn->toggledValue() | rpl::skip(1) | rpl::on_next([=](bool on) {
+			Fork::Plugins::SetPluginEnabled(pluginId, on);
+		}, btn->lifetime());
+	}
+	const auto installPluginBtn = AddButtonWithIcon(
+		pluginsGroup,
+		rpl::single(u"Установить плагин из файла..."_q),
+		st::settingsButton,
+		{ &st::menuIconAddToFolder });
+	installPluginBtn->setClickedCallback([=] {
+		const auto path = QFileDialog::getOpenFileName(
+			installPluginBtn,
+			u"Выберите плагин Forgram"_q,
+			QString(),
+			u"Плагины (*.fgplugin.json *.json *.plugin *.py)"_q);
+		if (path.isEmpty()) {
+			return;
+		}
+		QString err;
+		if (Fork::Plugins::InstallPluginFile(path, &err)) {
+			if (const auto strong = weakController.get()) {
+				strong->showToast(u"Плагин установлен! Переоткройте Forgram Studio для обновления списка."_q);
+			}
+			refresh->fire({});
+		} else if (const auto strong = weakController.get()) {
+			strong->showToast(err.isEmpty() ? u"Не удалось установить плагин."_q : err);
+		}
+	});
+	const auto openPluginsDir = AddButtonWithIcon(
+		pluginsGroup,
+		rpl::single(u"Открыть папку плагинов"_q),
+		st::settingsButton,
+		{ &st::menuIconManage });
+	openPluginsDir->setClickedCallback([=] {
+		const auto dir = Fork::Plugins::PluginsDirPath();
+		QDir().mkpath(dir);
+		QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+	});
+	Ui::AddDividerText(pluginsGroup, rpl::single(
+		u"В комплекте уже идёт плагин Forgram Macros (.shrug, .lenny, .forgram). Поддерживаются пользовательские .fgplugin.json и дескрипторы .plugin."_q));
 
 	const auto empty = content->add(object_ptr<Ui::SlideWrap<Ui::FlatLabel>>(
 		content, object_ptr<Ui::FlatLabel>(content,

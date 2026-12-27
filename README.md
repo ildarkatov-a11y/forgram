@@ -4,7 +4,7 @@
   <p><b>Атмосферный, приватный и открытый форк Telegram Desktop</b></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Platform-Windows%20x64-10b981?style=flat-square" alt="Windows x64" />
+    <img src="https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20Linux%20x64%20%7C%20Android%20arm64-10b981?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Base-tdesktop%207.5.4-0ea5e9?style=flat-square" alt="tdesktop 7.5.4" />
     <img src="https://img.shields.io/badge/License-GPLv3-34d399?style=flat-square" alt="GPLv3" />
     <img src="https://img.shields.io/badge/Telemetry-None-22c55e?style=flat-square" alt="No Telemetry" />
@@ -35,8 +35,14 @@
 - **Галочки и утилиты**
   - Локальные галочки верификации для любого канала, чата или пользователя (ПКМ → *Forgram: Добавить / убрать галочку*) + встроенный список официальных галочек Forgram.
   - Быстрое **копирование ID** любого чата/канала/пользователя из контекстного меню.
+- **Forgram Whisper STT (v0.2)**
+  - Бесплатная **локальная расшифровка голосовых и кружочков** без Telegram Premium.
+  - Декодирование через встроенный FFmpeg (`libavformat`/`libavcodec`/`libswresample`) + локальный `whisper.cpp` (`ggml-base.bin`, скачивается по желанию одной кнопкой в **Forgram Studio → Плагины**).
+- **Плагины Forgram (v0.2)**
+  - Вкладка **«Плагины»** в **Forgram Studio**: вкл/выкл, установка из файла (`.fgplugin.json`, `.plugin`, `.py`), быстрый доступ к папке плагинов.
+  - В комплекте уже идёт плагин **Forgram Macros** (`.shrug`, `.lenny`, `.forgram`) и базовый парсер метаданных для совместимости с дескрипторами `.plugin`.
 - **Прозрачное локальное хранение**
-  - Все настройки форка хранятся отдельно в `tdata/fork_settings.json` — без модификации родной зашифрованной базы `tdata`, без телеметрии и без сторонних серверов.
+  - Все настройки форка хранятся отдельно в `tdata/fork_settings.json`, плагины — в `tdata/forgram_plugins/`, модели Whisper — в `tdata/forgram_whisper/`, без модификации родной зашифрованной базы `tdata`, без телеметрии и без сторонних серверов.
 
 ---
 
@@ -84,6 +90,18 @@ Forgram — полностью открытый форк официальног�
    cmake --build out --config Release --target Telegram -- /m:4 /p:CL_MPCount=4
    ```
 5. Рядом с собранным `Telegram.exe` (или `Forgram.exe`) положите папки `forgram_icons/`, `forgram_wallpapers/` и `forgram_themes/` из `Telegram/Resources/art/`.
+
+## Сборка для Linux (x86_64)
+
+1. Установите Docker и получите свои `api_id` / `api_hash` на [my.telegram.org](https://my.telegram.org).
+2. Запустите готовый кроссплатформенный скрипт сборки и упаковки:
+   ```bash
+   chmod +x docs/forgram/build_linux.sh
+   TDESKTOP_API_ID=YOUR_API_ID TDESKTOP_API_HASH=YOUR_API_HASH ./docs/forgram/build_linux.sh
+   ```
+3. Готовый архив `out/Forgram-v0.2.0-linux-x64.tar.gz` содержит бинарник `Forgram`, ассеты и `forgram.desktop`.
+   - Иконка в системном трее Linux (`platform/linux/tray_linux.cpp`) автоматически подхватывает активный стиль иконки Forgram.
+   - Для локальной расшифровки голосовых на Linux установите `whisper-cli` в `PATH` или положите его в `tdata/forgram_whisper/`.
 
 ---
 

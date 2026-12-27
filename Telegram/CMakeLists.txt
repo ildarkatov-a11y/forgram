@@ -885,6 +885,10 @@ PRIVATE
     data/data_histories.h
     fork/fork_settings.cpp
     fork/fork_settings.h
+    fork/fork_plugins.cpp
+    fork/fork_plugins.h
+    fork/fork_whisper.cpp
+    fork/fork_whisper.h
     data/data_history_messages.cpp
     data/data_history_messages.h
     data/data_lastseen_status.h
