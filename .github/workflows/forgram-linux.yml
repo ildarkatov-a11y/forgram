@@ -1,0 +1,150 @@
+name: Forgram Linux (x86_64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to attach the Linux archive (optional, e.g. v0.2.0)'
+        required: false
+        default: 'v0.2.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build Forgram Linux x86_64
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      IMAGE_TAG: forgram:centos_env
+
+    steps:
+      - name: Checkout Forgram
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build tools & generate Dockerfile
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-jinja2
+          curl -sSL https://github.com/ccache/ccache/releases/download/v4.13.6/ccache-4.13.6-linux-x86_64-glibc.tar.xz \
+            | sudo tar xJ -C /usr/local/bin --strip-components=1 ccache-4.13.6-linux-x86_64-glibc/ccache
+          echo "CCACHE_DIR=$RUNNER_TEMP/.forgram-ccache" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/.forgram-ccache"
+          cd Telegram/build/docker/centos_env
+          DOCKERFILE=$(DEBUG= LTO= /usr/bin/python3 gen_dockerfile.py)
+          echo "$DOCKERFILE" > Dockerfile
+          rm -rf __pycache__
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
+        with:
+          tool-cache: true
+
+      - name: Set up Docker Buildx
+        id: setup-buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Restore Docker libraries cache
+        id: cache-libs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/.buildx-cache
+            ${{ runner.temp }}/.mount-cache
+          key: forgram-linux-libs-${{ hashFiles('Telegram/build/docker/centos_env/**') }}
+          restore-keys: forgram-linux-libs-
+
+      - name: Restore Docker cache mounts
+        uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723
+        with:
+          builder: ${{ steps.setup-buildx.outputs.name }}
+          cache-dir: ${{ runner.temp }}/.mount-cache
+          dockerfile: Telegram/build/docker/centos_env/Dockerfile
+          skip-extraction: ${{ steps.cache-libs.outputs.cache-hit }}
+
+      - name: Build Docker environment image
+        uses: docker/build-push-action@v6
+        with:
+          context: Telegram/build/docker/centos_env
+          load: true
+          tags: ${{ env.IMAGE_TAG }}
+          cache-from: type=local,src=${{ runner.temp }}/.buildx-cache
+          cache-to: type=local,dest=${{ runner.temp }}/.buildx-cache-new,mode=max
+
+      - name: Rotate buildx cache
+        run: |
+          rm -rf "${{ runner.temp }}/.buildx-cache"
+          mv "${{ runner.temp }}/.buildx-cache-new" "${{ runner.temp }}/.buildx-cache"
+
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: forgram-linux-ccache-${{ github.run_id }}
+          restore-keys: forgram-linux-ccache-
+
+      - name: Build Forgram Release (Linux x86_64)
+        env:
+          TDESKTOP_API_ID: ${{ secrets.TDESKTOP_API_ID }}
+          TDESKTOP_API_HASH: ${{ secrets.TDESKTOP_API_HASH }}
+        run: |
+          if [ -z "$TDESKTOP_API_ID" ] || [ -z "$TDESKTOP_API_HASH" ]; then
+            echo "ERROR: Missing TDESKTOP_API_ID or TDESKTOP_API_HASH repository secrets."
+            exit 1
+          fi
+          docker run --rm \
+            -u "$(id -u)" \
+            -v "$PWD:/usr/src/tdesktop" \
+            -v "${{ env.CCACHE_DIR }}:/var/cache/ccache" \
+            -e CONFIG=Release \
+            -e CCACHE_SLOPPINESS=pch_defines,time_macros \
+            "$IMAGE_TAG" \
+            env -u CCACHE_DISABLE /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh \
+            -D CMAKE_CONFIGURATION_TYPES=Release \
+            -D TDESKTOP_API_ID="$TDESKTOP_API_ID" \
+            -D TDESKTOP_API_HASH="$TDESKTOP_API_HASH" \
+            -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON \
+            -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
+
+      - name: Save ccache
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: forgram-linux-ccache-${{ github.run_id }}
+
+      - name: Package Forgram Linux tar.gz
+        run: |
+          STAGE="out/Forgram_Linux_Release"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE"
+          cp "out/Release/Telegram" "$STAGE/Forgram"
+          chmod +x "$STAGE/Forgram"
+          cp -r Telegram/Resources/art/forgram_icons "$STAGE/"
+          cp -r Telegram/Resources/art/forgram_wallpapers "$STAGE/"
+          cp -r Telegram/Resources/art/forgram_themes "$STAGE/"
+          cp Telegram/Resources/art/forgram_icons/forest_256.png "$STAGE/forgram.png"
+          cp docs/forgram/forgram.desktop "$STAGE/forgram.desktop"
+          TAG="${{ github.event.inputs.release_tag || 'v0.2.0' }}"
+          ARCHIVE="Forgram-${TAG}-linux-x64.tar.gz"
+          tar -czf "$ARCHIVE" -C out Forgram_Linux_Release
+          sha256sum "$ARCHIVE"
+          echo "ARCHIVE=$ARCHIVE" >> "$GITHUB_ENV"
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: forgram-linux-x64
+          path: ${{ env.ARCHIVE }}
+          retention-days: 14
+
+      - name: Attach to GitHub Release
+        if: ${{ github.event.inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.inputs.release_tag }}" "${{ env.ARCHIVE }}" --clobber
