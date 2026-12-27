@@ -51,6 +51,9 @@
 ### Целевой концепт интерфейса (Native Aurora Glass)
 ![Forgram UI Preview](docs/forgram/preview_v5.png)
 
+### Набор из 8 переработанных тем v2 (с уникальными обоями 1920×1080)
+![Forgram Themes v2 Showcase](docs/forgram/themes_v2_showcase.png)
+
 ### Набор из 6 иконок
 ![Forgram Icons Pack](docs/forgram/icons_pack.png)
 
