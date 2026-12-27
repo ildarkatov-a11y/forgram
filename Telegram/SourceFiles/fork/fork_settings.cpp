@@ -293,6 +293,10 @@ QStringList AvailableThemeStyles() {
 		u"misty_pines"_q,
 		u"golden_dusk"_q,
 		u"moonlit_ridge"_q,
+		u"morning_mist"_q,
+		u"tokyo_night"_q,
+		u"catppuccin_mocha"_q,
+		u"dracula"_q,
 		u"amethyst"_q,
 		u"graphite"_q,
 		u"rose"_q,
@@ -301,6 +305,10 @@ QStringList AvailableThemeStyles() {
 }
 
 QString ThemeDisplayName(const QString &style) {
+	if (style == u"morning_mist"_q) return u"Утренний туман (светлая)"_q;
+	if (style == u"tokyo_night"_q) return u"Tokyo Night"_q;
+	if (style == u"catppuccin_mocha"_q) return u"Catppuccin Mocha"_q;
+	if (style == u"dracula"_q) return u"Dracula Velvet"_q;
 	if (style == u"amethyst"_q) return u"Аметист"_q;
 	if (style == u"graphite"_q) return u"Графит"_q;
 	if (style == u"rose"_q) return u"Рассвет"_q;
@@ -330,6 +338,10 @@ QString ThemeFilePath(const QString &style) {
 }
 
 QString ThemeAccentColor(const QString &style) {
+	if (style == u"morning_mist"_q) return u"#0d9468"_q;
+	if (style == u"tokyo_night"_q) return u"#7aa2f7"_q;
+	if (style == u"catppuccin_mocha"_q) return u"#cba6f7"_q;
+	if (style == u"dracula"_q) return u"#bd93f9"_q;
 	if (style == u"misty_pines"_q) return u"#89cb9a"_q;
 	if (style == u"golden_dusk"_q) return u"#edb270"_q;
 	if (style == u"moonlit_ridge"_q) return u"#8cbaff"_q;
@@ -341,13 +353,15 @@ QString ThemeAccentColor(const QString &style) {
 }
 
 QString ThemeBackgroundPath(const QString &style) {
-	const auto fileName = (style == u"misty_pines"_q || style == u"frost"_q)
+	const auto fileName = (style == u"misty_pines"_q)
 		? u"misty_pines.png"_q
-		: (style == u"golden_dusk"_q || style == u"rose"_q)
+		: (style == u"golden_dusk"_q)
 		? u"golden_dusk.png"_q
-		: (style == u"moonlit_ridge"_q || style == u"amethyst"_q)
+		: (style == u"moonlit_ridge"_q)
 		? u"moonlit_ridge.png"_q
-		: u"night_aurora.png"_q;
+		: (style == u"aurora"_q)
+		? u"night_aurora.png"_q
+		: (style + u".png"_q);
 	const auto appDir = QCoreApplication::applicationDirPath();
 	const auto candidates = QStringList{
 		appDir + u"/forgram_wallpapers/"_q + fileName,

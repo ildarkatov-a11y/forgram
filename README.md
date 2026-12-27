@@ -55,6 +55,9 @@
 ### Набор из 8 переработанных тем v2 (с уникальными обоями 1920×1080)
 ![Forgram Themes v2 Showcase](docs/forgram/themes_v2_showcase.png)
 
+### Новые темы v3 (светлая Morning Mist + Tokyo Night, Catppuccin Mocha, Dracula)
+![Forgram Themes v3 Showcase](docs/forgram/themes_v3_showcase.png)
+
 ### Набор из 6 иконок
 ![Forgram Icons Pack](docs/forgram/icons_pack.png)
 
