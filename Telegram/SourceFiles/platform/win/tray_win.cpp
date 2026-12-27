@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/qt_signal_producer.h"
 #include "core/application.h"
 #include "core/version.h"
+#include "fork/fork_settings.h"
 #include "lang/lang_keys.h"
 #include "main/main_session.h"
 #include "storage/localstorage.h"
@@ -106,43 +107,44 @@ bool DarkTasbarValueValid/* = false*/;
 		bool supportMode,
 		bool smallIcon,
 		bool monochrome) {
+	static auto CachedStyle = QString();
 	static auto ScaledLogo = base::flat_map<int, QImage>();
 	static auto ScaledLogoNoMargin = base::flat_map<int, QImage>();
-	static auto ScaledLogoDark = base::flat_map<int, QImage>();
-	static auto ScaledLogoLight = base::flat_map<int, QImage>();
 
-	const auto darkMode = IsDarkTaskbar();
-	auto &scaled = (monochrome && darkMode)
-		? (*darkMode
-			? ScaledLogoDark
-			: ScaledLogoLight)
-		: smallIcon
-		? ScaledLogoNoMargin
-		: ScaledLogo;
+	const auto currentStyle = Fork::Settings::IconStyle();
+	if (CachedStyle != currentStyle) {
+		CachedStyle = currentStyle;
+		ScaledLogo.clear();
+		ScaledLogoNoMargin.clear();
+	}
+
+	auto &scaled = smallIcon ? ScaledLogoNoMargin : ScaledLogo;
 
 	auto result = [&] {
 		if (const auto it = scaled.find(args.size); it != scaled.end()) {
 			return it->second;
-		} else if (monochrome && darkMode) {
-			return MonochromeIconFor(args.size, *darkMode);
+		}
+		auto baseImg = QImage(Fork::Settings::IconFilePath(currentStyle));
+		if (baseImg.isNull()) {
+			baseImg = smallIcon ? Window::LogoNoMargin() : Window::Logo();
+		} else {
+			baseImg = baseImg.convertToFormat(QImage::Format_ARGB32_Premultiplied);
 		}
 		return scaled.emplace(
 			args.size,
-			(smallIcon
-				? Window::LogoNoMargin()
-				: Window::Logo()
-			).scaledToWidth(args.size, Qt::SmoothTransformation)
+			baseImg.scaled(
+				args.size,
+				args.size,
+				Qt::IgnoreAspectRatio,
+				Qt::SmoothTransformation)
 		).first->second;
 	}();
-	if ((!monochrome || !darkMode) && supportMode) {
+	if (supportMode) {
 		Window::ConvertIconToBlack(result);
 	}
 	if (!args.count) {
 		return result;
 	} else if (smallIcon) {
-		if (monochrome && darkMode) {
-			return MonochromeWithDot(std::move(result), args.bg);
-		}
 		return Window::WithSmallCounter(std::move(result), std::move(args));
 	}
 	QPainter p(&result);
