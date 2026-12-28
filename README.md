@@ -47,7 +47,11 @@
 
 ---
 
-## Иконки и обои
+## Галерея
+
+<p align="center">
+  <img src="docs/forgram/forgram_preview.png" alt="Forgram Desktop UI Preview" width="100%" />
+</p>
 
 <p align="center">
   <img src="docs/forgram/icons_pack.png" alt="Forgram Icons Pack" width="100%" />
@@ -56,8 +60,6 @@
 <p align="center">
   <img src="docs/forgram/wallpapers_pack.png" alt="Forgram Wallpapers Pack" width="100%" />
 </p>
-
-> *Скриншоты реального интерфейса (`Windows` / `Linux` / `Android`) можно добавить в `docs/forgram/` — без концепт-артов и мокапов.*
 
 ---
 
