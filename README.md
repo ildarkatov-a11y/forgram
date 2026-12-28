@@ -47,22 +47,17 @@
 
 ---
 
-## Галерея
+## Иконки и обои
 
-### Целевой концепт интерфейса (Native Aurora Glass)
-![Forgram UI Preview](docs/forgram/preview_v5.png)
+<p align="center">
+  <img src="docs/forgram/icons_pack.png" alt="Forgram Icons Pack" width="100%" />
+</p>
 
-### Набор из 8 переработанных тем v2 (с уникальными обоями 1920×1080)
-![Forgram Themes v2 Showcase](docs/forgram/themes_v2_showcase.png)
+<p align="center">
+  <img src="docs/forgram/wallpapers_pack.png" alt="Forgram Wallpapers Pack" width="100%" />
+</p>
 
-### Новые темы v3 (светлая Morning Mist + Tokyo Night, Catppuccin Mocha, Dracula)
-![Forgram Themes v3 Showcase](docs/forgram/themes_v3_showcase.png)
-
-### Набор из 6 иконок
-![Forgram Icons Pack](docs/forgram/icons_pack.png)
-
-### Набор из 4 лесных обоев
-![Forgram Wallpapers Pack](docs/forgram/wallpapers_pack.png)
+> *Скриншоты реального интерфейса (`Windows` / `Linux` / `Android`) можно добавить в `docs/forgram/` — без концепт-артов и мокапов.*
 
 ---
 
